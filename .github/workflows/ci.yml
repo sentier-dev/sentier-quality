@@ -1,0 +1,39 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests, from the source
+        run: PYTHONPATH=src python -m unittest discover -s tests -t . -v
+
+  package:
+    name: The package, installed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build, install into a fresh environment, test from it
+        run: |
+          uv build --out-dir dist
+          uv venv --python 3.10 /tmp/installed
+          uv pip install --python /tmp/installed/bin/python dist/*.whl
+          /tmp/installed/bin/python -c "import sentier_quality, pathlib; print(sentier_quality.__version__, sentier_quality.__file__); assert 'site-packages' in sentier_quality.__file__"
+          cd /tmp && /tmp/installed/bin/python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -t "$GITHUB_WORKSPACE"

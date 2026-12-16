@@ -1,0 +1,21 @@
+sentier-quality
+Copyright (c) 2026 Départ de Sentier. MIT licence: see LICENSE.
+
+This package was `sentier_diagnostics.quality` in sentier-diagnostics
+(https://github.com/sentier-dev/sentier-diagnostics, MIT, Copyright (c) 2026 Départ de
+Sentier), added in commits 43a9efb and 09e2c4f. It moved here with its history; apart from
+its name, a version number and a change notice at the top of `ef.py` and `uncertainty.py`,
+its code is as it was there.
+
+The evidence contract, reader, registry, scoring and regression comparison
+(`contract.py`, `reader.py`, `registry.py`, `engine.py`, `gate.py`) are adapted from
+sentier-bafu-agribalyse, a repository of Départ de Sentier that is not public. Its code:
+Copyright (c) 2026 Départ de Sentier and contributors, under the MIT permission and
+warranty notice in LICENSE.
+
+The draft EF ratings and the exchange uncertainty checks (`ef.py`, `uncertainty.py`)
+adapt the methods of lci-workbench (Copyright 2024–2026 Eaternity AG, Apache-2.0), a
+repository that is not public. They were changed: they take observations an adapter has
+normalised, not workbench records, and leave the workbench's catalogue resolution and
+project assignments to the adapter. Each file says so at its top. See LICENSE-APACHE for
+the terms covering these portions.

@@ -3,6 +3,10 @@
 The inventory, its data connections and its included datasets have separate
 criteria. Projects identify the evidence and its scope. These functions apply
 the workbench's reading of JRC142199 to that evidence.
+
+Adapted from lci-workbench (Copyright 2024–2026 Eaternity AG, Apache-2.0; see NOTICE and
+LICENSE-APACHE) and changed: it takes evidence an adapter has normalised, not workbench
+records, and leaves catalogue resolution and project assignments to the adapter.
 """
 
 from __future__ import annotations

@@ -25,7 +25,7 @@ the file loading, and the decision to pin it again.
 
 ## Applying the workbench IQS branches
 
-| Shared function in `sentier_diagnostics.quality` | Evidence the adapter supplies |
+| Shared function in `sentier_quality` | Evidence the adapter supplies |
 | --- | --- |
 | `ef.representativeness` | Independently established deviations in technology, geography and time for the inventory or a connection. Use `None` for an unassessed aspect. |
 | `ef.connection_from_basis` | Verified inventory-protocol answer facets. An absent basis and a verified exact match have different meanings. |

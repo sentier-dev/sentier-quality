@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from sentier_diagnostics.quality import ef
-from sentier_diagnostics.quality.contract import (
+from sentier_quality import ef
+from sentier_quality.contract import (
     Absence,
     ClaimAsEvidence,
     ContractError,
@@ -15,11 +15,11 @@ from sentier_diagnostics.quality.contract import (
     Result,
     Verdict,
 )
-from sentier_diagnostics.quality.engine import Rules, RulesFile, combine, read_rules
-from sentier_diagnostics.quality.gate import compare, pinned_links
-from sentier_diagnostics.quality.reader import Reader
-from sentier_diagnostics.quality.registry import Criterion, RegistrationError, Registry, prove
-from sentier_diagnostics.quality.uncertainty import band_state, exchange_state
+from sentier_quality.engine import Rules, RulesFile, combine, read_rules
+from sentier_quality.gate import compare, pinned_links
+from sentier_quality.reader import Reader
+from sentier_quality.registry import Criterion, RegistrationError, Registry, prove
+from sentier_quality.uncertainty import band_state, exchange_state
 
 
 def policy():

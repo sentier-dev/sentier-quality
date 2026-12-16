@@ -1,4 +1,9 @@
-"""Check uncertainty bands on the exchanges actually delivered by an inventory."""
+"""Check uncertainty bands on the exchanges actually delivered by an inventory.
+
+Adapted from lci-workbench (Copyright 2024–2026 Eaternity AG, Apache-2.0; see NOTICE and
+LICENSE-APACHE) and changed: it reads one exchange (its amount, its P5/P95 pair and a range
+in its provenance), not a workbench release report.
+"""
 
 from __future__ import annotations
 
