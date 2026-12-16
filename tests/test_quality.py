@@ -185,6 +185,57 @@ class InventoryQualityTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "digest"):
                 pinned_links(current)
 
+    # the review of sentier-diagnostics #49 (16 December 2026), points B1 to B3
+    def _gate_case(self):
+        rules = Rules(RulesFile.model_validate(policy()), "rules", "a" * 64)
+
+        def document(result, **link):
+            row = {"id": "id", "said": "middle", "standing": {"mean": 0.5}, "results": [result.as_written()]}
+            return {"schema": "q1", "rules": {"sha256": rules.sha256}, "links": [{**row, **link}]}
+
+        def gate(report, baseline, **more):
+            return compare(report, baseline, schema="v1", order=rules.said_order, mean_drop=0.05, **more)
+
+        def pinned(report):
+            return {"schema": "v1", "rules_sha256": rules.sha256,
+                    "links": [{"id": "id", **pinned_links(report)["id"]}]}
+
+        return document, gate, pinned
+
+    def test_gate_says_a_measured_criterion_that_no_longer_applies(self):
+        document, gate, pinned = self._gate_case()
+        for was in (quantity(0), quantity(3)):  # a fail, and a pass
+            baseline = pinned(document(was, item="example", unit="kg"))
+            now = document(Result.not_applicable("count", "Outside the scope of this link."), item="example", unit="kg")
+            findings = gate(now, baseline).findings
+            self.assertEqual([(f.kind, f.said) for f in findings],
+                             [("evidence lost", f"count: {was.verdict.value} -> not applicable")])
+            self.assertEqual(gate(now, baseline).code, 1)
+        # a criterion that did not apply then and does not apply now says nothing
+        out = document(Result.not_applicable("count", "Outside the scope of this link."), item="example", unit="kg")
+        self.assertEqual(gate(out, pinned(out)).code, 0)
+
+    def test_gate_names_a_link_without_item_or_unit_by_its_id_and_never_raises(self):
+        document, gate, pinned = self._gate_case()
+        baseline = pinned(document(quantity(3)))
+        result = gate(document(quantity(0)), baseline)  # a new fail on a link with neither
+        self.assertEqual([(f.kind, f.item, f.unit) for f in result.findings], [("new fail", "id", "")])
+        self.assertEqual(result.findings[0].line(), "new fail: id: count: pass -> fail")
+        named = gate(document(quantity(0), item="example", unit="kg"), baseline).findings[0]
+        self.assertEqual(named.line(), "new fail: example per kg: count: pass -> fail")
+
+    def test_gate_refuses_a_quality_file_of_another_schema_when_it_is_named(self):
+        document, gate, pinned = self._gate_case()
+        now = document(quantity(3), item="example", unit="kg")
+        baseline = pinned(now)
+        self.assertEqual(gate(now, baseline, quality_schema="q1").code, 0)
+        for other in ({**now, "schema": "q2"}, {k: v for k, v in now.items() if k != "schema"}):
+            result = gate(other, baseline, quality_schema="q1")
+            self.assertEqual(result.code, 3)
+            self.assertIn("q1", result.not_compared[0])
+        # unnamed, as the callers of sentier-diagnostics 09e2c4f call it: not checked
+        self.assertEqual(gate({**now, "schema": "q2"}, baseline).code, 0)
+
     def test_representativeness(self):
         for args, expected in [
             ((0, 0, 0), 1),

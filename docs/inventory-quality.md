@@ -18,7 +18,10 @@ standing records the uncapped mean, measured share, worst verdict and capped ban
 profiles can cover different phenomena. Compare standings within the same profile.
 
 `quality.gate.compare` compares a quality document and a pinned baseline. Pass the
-baseline schema, the band's `rules.said_order`, and `rules.held.gate.mean_drop`. The
+baseline schema, the band's `rules.said_order`, and `rules.held.gate.mean_drop`, and the
+schema of the quality file as `quality_schema`, so that a file of another schema is not
+compared. A criterion measured in the baseline that is absent now, or no longer applies, is
+reported as evidence lost; a fail does not vanish by being declared out of scope. The
 result code is 0 for a comparable run without regressions, 1 for findings and 3 for a
 comparison that could not be made. The project owns the baseline, the stable object IDs,
 the file loading, and the decision to pin it again.
