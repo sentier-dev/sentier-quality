@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentier-quality"
+dynamic = ["version"]
+description = "Inventory and mapping quality measured from the evidence a project supplies: criteria, weighted bands, baseline comparison, draft EF ratings, exchange uncertainty checks."
+readme = "README.md"
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "LICENSE-APACHE", "NOTICE"]
+authors = [{ name = "Départ de Sentier" }]
+requires-python = ">=3.10"
+# Standard library only, at run time and in the tests, as it was in sentier-diagnostics.
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Repository = "https://github.com/sentier-dev/sentier-quality"
+
+[tool.setuptools.dynamic]
+version = { attr = "sentier_quality.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
