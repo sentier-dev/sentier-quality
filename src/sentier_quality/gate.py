@@ -29,7 +29,8 @@ class Finding:
     said: str
 
     def line(self) -> str:
-        return f"{self.kind}: {self.item} per {self.unit}: {self.said}"
+        unit = f" per {self.unit}" if self.unit else ""
+        return f"{self.kind}: {self.item}{unit}: {self.said}"
 
 
 @dataclass(frozen=True)
@@ -102,10 +103,19 @@ def compare(
     order: tuple[str, ...],
     mean_drop: float,
     schema: str,
+    quality_schema: str | None = None,
 ) -> GateResult:
-    """What worsened from ``baseline`` to ``quality`` (both as their files hold them)."""
+    """What worsened from ``baseline`` to ``quality`` (both as their files hold them).
+
+    ``schema`` is the baseline's schema. With ``quality_schema``, a quality file that does not
+    say it is of that schema is not compared either.
+    """
     if baseline.get("schema") != schema or not isinstance(baseline.get("links"), list):
         return GateResult(not_compared=(f"the baseline is not of the schema {schema}, so it cannot be read",))
+    if quality_schema is not None and quality.get("schema") != quality_schema:
+        return GateResult(
+            not_compared=(f"the quality file is not of the schema {quality_schema}, so it cannot be read",)
+        )
     if quality.get("not_here"):
         return GateResult(
             not_compared=(
@@ -160,6 +170,10 @@ def compare(
             now_is = after["answers"].get(criterion)
             if was in _MEASURED and now_is in (None, "absent:no_evidence"):
                 kinds.append((EVIDENCE_LOST, f"{criterion}: {was} -> absent"))
+            # a criterion measured before, even one that failed, that no longer applies: its
+            # evidence is gone as surely as an absent one's, and a fail would vanish unsaid
+            if was in _MEASURED and now_is == "not_applicable":
+                kinds.append((EVIDENCE_LOST, f"{criterion}: {was} -> not applicable"))
             if now_is == "fail" and was != "fail":
                 kinds.append((NEW_FAIL, f"{criterion}: {was} -> fail"))
         if (
@@ -168,7 +182,9 @@ def compare(
             and Decimal(str(before["mean"])) - Decimal(str(after["mean"])) > Decimal(str(mean_drop))
         ):
             kinds.append((MEAN_DROP, f"{before['mean']} -> {after['mean']}"))
-        findings.extend(Finding(kind, link_id, held["item"], held["unit"], said) for kind, said in kinds)
+        # named as a link of the baseline is when it is gone: by its id where it has no item
+        item, unit = held.get("item", link_id), held.get("unit", "")
+        findings.extend(Finding(kind, link_id, item, unit, said) for kind, said in kinds)
     counted["new"] = sum(1 for link_id in current if link_id not in pinned)
     counted["compared"] = sum(1 for link_id in pinned if link_id in now)
     return GateResult(findings=tuple(findings), counted=dict(counted))
